@@ -1,12 +1,11 @@
 using System;
 public interface IWorkItemService
 {
-    public void AddTask(WorkItem Task);
-    public void DisplayTask();
-    public void CompleteTask(int Id);
-    public void DeleteTask(int Id);
-    
+    OperationResult AddTask(WorkItem task);
 
+    OperationResult CompleteTask(int id);
 
-    
+    OperationResult DeleteTask(int id);
+
+    IReadOnlyList<WorkItem> GetAllTasks();
 }

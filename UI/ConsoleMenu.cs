@@ -41,15 +41,30 @@ public class ConsoleMenu
             _service.AddTask(task);
             break;
 
-        case 2:
-            Console.WriteLine("DEBUG: Case 2 entered");
-            _service.DisplayTask();
-            Console.WriteLine("DEBUG: Case 2 finished");
+                case 2:
+                    {
+                        var tasks = _service.GetAllTasks();
 
-            break;
+                        if (tasks.Count == 0)
+                        {
+                            Console.WriteLine("No tasks available");
+                            break;
+                        }
 
-        case 3:
-            {
+                        foreach (WorkItem item in tasks)
+                        {
+                            Console.WriteLine($"ID: {item.Id}");
+                            Console.WriteLine($"Title: {item.Title}");
+                            Console.WriteLine($"Description: {item.Description}");
+                            Console.WriteLine($"Completed: {item.IsCompleted}");
+                            Console.WriteLine($"Created At: {item.CreatedAt}");
+                        }
+
+                        break;
+                    }
+
+                case 3:
+                    {
                 Console.Write("Enter Task ID: ");
 
                 if (int.TryParse(Console.ReadLine(), out int id))

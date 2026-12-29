@@ -1,29 +1,30 @@
-﻿using System;
-using System.Runtime.CompilerServices;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
+//var services = new ServiceCollection();
+var builder = WebApplication.CreateBuilder(args);
 
-var services = new ServiceCollection();
-services.AddSingleton<IWorkItemService,WorkItemService>();
-services.AddSingleton<ConsoleMenu,ConsoleMenu>();
-services.AddScoped<IWorkItemService, WorkItemService>();
+builder.Services.AddControllers();
+builder.Services.AddSingleton<IWorkItemService, WorkItemService>();
+//services.AddSingleton<ConsoleMenu>();
+builder.Services.AddSingleton<IWorkItemRepositories,
+                      InMemoryWorkItemRepositories>();
 
-using var provider = services.BuildServiceProvider(
-    new ServiceProviderOptions
-    {
-        ValidateScopes = true
-    }
-);
-using var scope1 = provider.CreateScope();
-using var scope2 = provider.CreateScope();
+// services.AddSingleton<IWorkItemService,
+//                       WorkItemService>();
 
+// services.AddSingleton<ConsoleMenu>();
 
-var service1 = scope1.ServiceProvider.GetRequiredService<IWorkItemService>();
+// using var provider = services.BuildServiceProvider(
+//     new ServiceProviderOptions
+//     {
+//         ValidateScopes = true,
+//         ValidateOnBuild = true
+//     }
+// );
 
-var service2 = scope2.ServiceProvider.GetRequiredService<IWorkItemService>();
+// var menu = provider.GetRequiredService<ConsoleMenu>();
 
-Console.WriteLine(object.ReferenceEquals(service1, service2));
-
-//IWorkItemService service = new WorkItemService();
-
-
+// menu.Run();
+var app = builder.Build();
+app.MapControllers();
+app.Run();

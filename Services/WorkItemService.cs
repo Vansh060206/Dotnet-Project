@@ -3,75 +3,85 @@ using System.Reflection.Metadata;
 
 class WorkItemService : IWorkItemService
 {
-    private readonly List<WorkItem> tasks = new List<WorkItem>();
-    private int nxtid = 1;
-    public void AddTask(WorkItem Task)
+    private readonly IWorkItemRepositories _repo;
+    public WorkItemService(IWorkItemRepositories repo)
+    {
+        _repo = repo;
+    }
+    public OperationResult AddTask(WorkItem Task)
     {
 
         if (string.IsNullOrWhiteSpace(Task.Title))
         {
-            Console.WriteLine("Enter title");
-        }
-        Task.Id = nxtid;
-        nxtid++;
-        tasks.Add(Task);
-        Console.WriteLine("Task Added");
-
-
-    }
-    public void DisplayTask()
-    {
-        if (tasks.Count == 0)
-        {
-            Console.WriteLine("No task Available");
-        }
-        Console.WriteLine($"Total tasks: {tasks.Count}");
-        foreach (WorkItem item in tasks)
-        {
-            Console.WriteLine($"ID: {item.Id}");
-            Console.WriteLine($"Title: {item.Title}");
-            Console.WriteLine($"IsCompleted: {item.IsCompleted}");
-            Console.WriteLine($"Time: {item.CreatedAt}");
-        }
-    }
-    public void CompleteTask(int Id)
-    {
-        foreach (WorkItem item in tasks)
-        {
-            if (item.Id == Id)
+            return new OperationResult
             {
-                if (item.IsCompleted)
-                {
-                    Console.WriteLine("Task already completed");
-
-                }
-                else
-                {
-                    item.IsCompleted = true;
-                    Console.WriteLine("Task completed succesfully");
-
-                }
-                return;
-
-            }
+                success = false,
+                message = "title required"
+            };
 
         }
-        Console.WriteLine("task not found ");
-    }
-    public void DeleteTask(int Id)
-    {
-        foreach (WorkItem item in tasks)
+        _repo.Add(Task);
+        return new OperationResult
         {
-            if (item.Id == Id)
-            {
-                tasks.Remove(item);
-                Console.WriteLine("Task deleted");
-                return;
-            }
+            success = true,
+            message = "task added"
+        };
 
-        }
-        Console.WriteLine("task not found");
+
     }
+    public IReadOnlyList<WorkItem> GetAllTasks()
+    {
+        return _repo.GetAll();
+    }
+    public OperationResult CompleteTask(int Id)
+    {
+        var task = _repo.GetById(Id);
+        if (task == null)
+        {
+            return new OperationResult
+            {
+                success = true,
+                message = "task not found"
+            };
+        }
+        if (task.IsCompleted)
+        {
+            return new OperationResult
+            {
+                success = true,
+                message = "task already completed"
+            };
+        }
+        task.IsCompleted = true;
+        _repo.Update(task);
+        return new OperationResult
+        {
+            success = true,
+            message = "task  completed succesfully"
+        };
 
+
+    }
+    public OperationResult DeleteTask(int Id)
+    {
+        var task = _repo.GetById(Id);
+        if (task == null)
+        {
+            return new OperationResult
+            {
+                success = true,
+                message = "task not found"
+            };
+        }
+
+
+        _repo.Delete(task);
+        return new OperationResult
+        {
+            success = true,
+            message = "task  deleted succesfully"
+        };
+
+    }
 
 }
