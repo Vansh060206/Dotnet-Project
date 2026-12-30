@@ -83,5 +83,43 @@ class WorkItemService : IWorkItemService
         };
 
     }
+    public OperationResult UpdateTask(
+    int id,
+    string title,
+    string description)
+    {
+        var task = _repo.GetById(id);
+
+        if (task == null)
+        {
+            return new OperationResult
+            {
+                success = false,
+                message = "Task not found"
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(title) ||
+            title.Length < 3 || title.Length > 100 ||
+            description == null || description.Length > 500)
+        {
+            return new OperationResult
+            {
+                success = false,
+                message = "Invalid title or description"
+            };
+        }
+
+        task.Title = title;
+        task.Description = description;
+
+        _repo.Update(task);
+
+        return new OperationResult
+        {
+            success = true,
+            message = "Task updated successfully"
+        };
+    }
 
 }

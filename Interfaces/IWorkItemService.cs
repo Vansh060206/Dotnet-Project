@@ -8,4 +8,9 @@ public interface IWorkItemService
     OperationResult DeleteTask(int id);
 
     IReadOnlyList<WorkItem> GetAllTasks();
+    OperationResult UpdateTask(
+    int id,
+    string title,
+    string description
+);
 }

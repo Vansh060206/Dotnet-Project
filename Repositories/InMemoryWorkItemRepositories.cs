@@ -19,13 +19,13 @@ public class InMemoryWorkItemRepositories : IWorkItemRepositories
 {
     _tasks.Remove(task);
 }
-    public void Update(WorkItem t)
+    public void Update(WorkItem task)
     {
-        var task = _tasks.Find(t => t.Id == 1);
+        int index = _tasks.FindIndex(t => t.Id == task.Id);
 
-        if (task != null)
+        if (index != -1)
         {
-            task.IsCompleted = true;
+            _tasks[index] = task;
         }
     }
 }
