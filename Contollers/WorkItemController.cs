@@ -17,6 +17,7 @@ public class WorkItemController : ControllerBase
     [FromQuery] int page = 1,
     [FromQuery] int pageSize = 10)
     {
+        Console.WriteLine("Controller executed");
         // 1. Validate pagination
         if (page < 1 || pageSize < 1 || pageSize > 100)
         {

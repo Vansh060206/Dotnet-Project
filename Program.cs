@@ -25,6 +25,27 @@ builder.Services.AddSingleton<IWorkItemRepositories,
 // var menu = provider.GetRequiredService<ConsoleMenu>();
 
 // menu.Run();
+
 var app = builder.Build();
+app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<MaintenanceMiddleware>();
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("Middleware 1: Before");
+
+    await next(context);
+
+    Console.WriteLine("Middleware 1: After");
+});
+
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("Middleware 2: Before");
+
+    await next(context);
+
+    Console.WriteLine("Middleware 2: After");
+});
 app.MapControllers();
 app.Run();
