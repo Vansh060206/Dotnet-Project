@@ -8,6 +8,13 @@ builder.Services.AddSingleton<IWorkItemService, WorkItemService>();
 //services.AddSingleton<ConsoleMenu>();
 builder.Services.AddSingleton<IWorkItemRepositories,
                       InMemoryWorkItemRepositories>();
+builder.Services.AddExceptionHandler<
+    GlobalExceptionHandler>();
+
+builder.Services.AddProblemDetails();
+
+
+
 
 // services.AddSingleton<IWorkItemService,
 //                       WorkItemService>();
@@ -27,25 +34,15 @@ builder.Services.AddSingleton<IWorkItemRepositories,
 // menu.Run();
 
 var app = builder.Build();
-app.UseMiddleware<RequestLoggingMiddleware>();
+
 app.UseMiddleware<CorrelationIdMiddleware>();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+app.UseExceptionHandler();
+
 app.UseMiddleware<MaintenanceMiddleware>();
-app.Use(async (context, next) =>
-{
-    Console.WriteLine("Middleware 1: Before");
 
-    await next(context);
-
-    Console.WriteLine("Middleware 1: After");
-});
-
-app.Use(async (context, next) =>
-{
-    Console.WriteLine("Middleware 2: Before");
-
-    await next(context);
-
-    Console.WriteLine("Middleware 2: After");
-});
 app.MapControllers();
+
 app.Run();

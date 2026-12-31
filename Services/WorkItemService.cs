@@ -16,7 +16,8 @@ class WorkItemService : IWorkItemService
             return new OperationResult
             {
                 success = false,
-                message = "title required"
+                message = "title required",
+                ErrorType = ErrorType.NotFound
             };
 
         }
@@ -24,7 +25,8 @@ class WorkItemService : IWorkItemService
         return new OperationResult
         {
             success = true,
-            message = "task added"
+            message = "task added",
+            ErrorType = ErrorType.None
         };
 
 
@@ -33,34 +35,40 @@ class WorkItemService : IWorkItemService
     {
         return _repo.GetAll();
     }
-    public OperationResult CompleteTask(int Id)
+    public OperationResult CompleteTask(int id)
     {
-        var task = _repo.GetById(Id);
+        var task = _repo.GetById(id);
+
         if (task == null)
         {
             return new OperationResult
             {
-                success = true,
-                message = "task not found"
+                success = false,
+                message = "Task not found",
+                ErrorType = ErrorType.NotFound
             };
         }
+
         if (task.IsCompleted)
         {
             return new OperationResult
             {
-                success = true,
-                message = "task already completed"
+                success = false,
+                message = "Task already completed",
+                ErrorType = ErrorType.Conflict
             };
         }
+
         task.IsCompleted = true;
+
         _repo.Update(task);
+
         return new OperationResult
         {
             success = true,
-            message = "task  completed succesfully"
+            message = "Task completed successfully",
+            ErrorType = ErrorType.None
         };
-
-
     }
     public OperationResult DeleteTask(int Id)
     {
@@ -70,7 +78,8 @@ class WorkItemService : IWorkItemService
             return new OperationResult
             {
                 success = true,
-                message = "task not found"
+                message = "task not found",
+                ErrorType = ErrorType.NotFound
             };
         }
 
@@ -79,7 +88,8 @@ class WorkItemService : IWorkItemService
         return new OperationResult
         {
             success = true,
-            message = "task  deleted succesfully"
+            message = "task  deleted succesfully",
+            ErrorType = ErrorType.None
         };
 
     }
@@ -95,7 +105,8 @@ class WorkItemService : IWorkItemService
             return new OperationResult
             {
                 success = false,
-                message = "Task not found"
+                message = "Task not found",
+                ErrorType = ErrorType.NotFound
             };
         }
 
@@ -106,7 +117,8 @@ class WorkItemService : IWorkItemService
             return new OperationResult
             {
                 success = false,
-                message = "Invalid title or description"
+                message = "Invalid title or description",
+                ErrorType = ErrorType.Validation
             };
         }
 
@@ -118,7 +130,8 @@ class WorkItemService : IWorkItemService
         return new OperationResult
         {
             success = true,
-            message = "Task updated successfully"
+            message = "Task updated successfully",
+            ErrorType = ErrorType.None
         };
     }
 

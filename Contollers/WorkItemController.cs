@@ -100,7 +100,10 @@ public class WorkItemController : ControllerBase
         var res = _service.CompleteTask(id);
         if (!res.success)
         {
-            return BadRequest(res.message);
+            return ErrorResponseHelper.ToActionResult(
+            res,
+            HttpContext
+        );
         }
         return Ok(res);
     }
@@ -110,7 +113,10 @@ public class WorkItemController : ControllerBase
         var res = _service.DeleteTask(id);
         if (!res.success)
         {
-            return BadRequest(res.message);
+            return ErrorResponseHelper.ToActionResult(
+             res,
+             HttpContext
+         );
         }
         return Ok(res);
 
@@ -131,9 +137,19 @@ public class WorkItemController : ControllerBase
             if (res.message == "Task not found")
                 return NotFound(res.message);
 
-            return BadRequest(res.message);
+            return ErrorResponseHelper.ToActionResult(
+           res,
+           HttpContext
+       );
         }
 
         return Ok(res);
+    }
+    [HttpGet("test-error")]
+    public IActionResult TestError()
+    {
+        throw new InvalidOperationException(
+            "testing global exception handler"
+        );
     }
 }
